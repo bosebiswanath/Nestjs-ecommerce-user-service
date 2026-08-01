@@ -1,18 +1,45 @@
 import { Test, TestingModule } from '@nestjs/testing';
+
+import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
-describe('UsersService', () => {
-  let service: UsersService;
+const mockUsersService = {
+    register: jest.fn(),
+    findAll: jest.fn(),
+    findOne: jest.fn(),
+    update: jest.fn(),
+    remove: jest.fn(),
+};
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [UsersService],
-    }).compile();
+describe('UsersController', () => {
 
-    service = module.get<UsersService>(UsersService);
-  });
+    let controller: UsersController;
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
+    beforeEach(async () => {
+
+        const module: TestingModule = await Test.createTestingModule({
+
+            controllers: [UsersController],
+
+            providers: [
+                {
+                    provide: UsersService,
+                    useValue: mockUsersService,
+                },
+            ],
+
+        }).compile();
+
+        controller = module.get<UsersController>(UsersController);
+
+    });
+
+    afterEach(() => {
+        jest.clearAllMocks();
+    });
+
+    it('should be defined', () => {
+        expect(controller).toBeDefined();
+    });
+
 });
