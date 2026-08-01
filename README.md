@@ -1,98 +1,379 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# User Service
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A RESTful User Service built with **NestJS**, **MongoDB**, and **Mongoose**. This service provides complete user management functionality including user registration, retrieval, update, and soft deletion. Passwords are securely hashed using **bcrypt**, and request validation is handled using **class-validator**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+# Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- User Registration
+- Duplicate Email Validation
+- Duplicate Phone Number Validation
+- Password Hashing using bcrypt
+- Get All Users
+- Pagination
+- Search Users
+- Sorting
+- Filtering
+- Get User by ID
+- Update User
+- Soft Delete User
+- Swagger API Documentation
+- Global Exception Handling
+- Global Response Interceptor
+- Global Validation Pipe
+- MongoDB Integration
+- Unit Test Ready
 
-## Project setup
+---
 
-```bash
-$ npm install
+# Technology Stack
+
+- NestJS
+- TypeScript
+- MongoDB
+- Mongoose
+- Swagger (OpenAPI)
+- bcrypt
+- class-validator
+- class-transformer
+
+---
+
+# Folder Structure
+
+```text
+src
+│
+├── users
+│   ├── dto
+│   │   ├── create-user.dto.ts
+│   │   └── update-user.dto.ts
+│   │
+│   ├── schemas
+│   │   └── user.schema.ts
+│   │
+│   ├── users.controller.ts
+│   ├── users.service.ts
+│   ├── users.module.ts
+│   ├── users.controller.spec.ts
+│   └── users.service.spec.ts
+│
+├── common
+│   ├── filters
+│   └── interceptors
+│
+├── app.module.ts
+└── main.ts
 ```
 
-## Compile and run the project
+---
 
-```bash
-# development
-$ npm run start
+# API Endpoints
 
-# watch mode
-$ npm run start:dev
+## 1. Register User
 
-# production mode
-$ npm run start:prod
+**POST**
+
+```
+POST /users/register
 ```
 
-## Run tests
+### Request Body
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```json
+{
+    "firstName": "Biswanath",
+    "lastName": "Bose",
+    "email": "biswanath@gmail.com",
+    "password": "Password@123",
+    "phone": "9876543210",
+    "dateOfBirth": "1995-08-15",
+    "gender": "MALE",
+    "profileImage": "https://example.com/profile.jpg",
+    "roles": [
+        "CUSTOMER"
+    ]
+}
 ```
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## 2. Get All Users
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+**GET**
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+```
+GET /users
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Query Parameters
 
-## Resources
+| Parameter | Description | Example |
+|-----------|-------------|---------|
+| page | Page Number | 1 |
+| limit | Records Per Page | 10 |
+| search | Search by First Name, Last Name or Email | john |
+| status | Active/Inactive | true |
+| role | ADMIN / CUSTOMER | ADMIN |
+| gender | MALE / FEMALE | MALE |
+| sort | Sort Field | createdAt |
+| order | asc / desc | desc |
 
-Check out a few resources that may come in handy when working with NestJS:
+Example
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```
+GET /users?page=1&limit=10&search=john&status=true
+```
 
-## Support
+---
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## 3. Get User By ID
 
-## Stay in touch
+```
+GET /users/{id}
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Example
 
-## License
+```
+GET /users/6890bfc1e8d9eec4d7b91c44
+```
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+---
+
+## 4. Update User
+
+```
+PATCH /users/{id}
+```
+
+Example
+
+```json
+{
+    "firstName": "John",
+    "phone": "9999999999"
+}
+```
+
+If the password is updated, it is automatically hashed before saving.
+
+---
+
+## 5. Delete User (Soft Delete)
+
+```
+DELETE /users/{id}
+```
+
+Instead of deleting the document permanently, the service updates:
+
+```json
+{
+    "status": false
+}
+```
+
+This preserves historical data and follows enterprise best practices.
+
+---
+
+# Search
+
+Search supports:
+
+- First Name
+- Last Name
+- Email
+
+Example
+
+```
+GET /users?search=biswanath
+```
+
+---
+
+# Pagination
+
+Example
+
+```
+GET /users?page=2&limit=20
+```
+
+Response
+
+```json
+{
+    "users": [],
+    "pagination": {
+        "total": 120,
+        "page": 2,
+        "limit": 20,
+        "totalPages": 6
+    }
+}
+```
+
+---
+
+# Sorting
+
+Ascending
+
+```
+GET /users?sort=firstName&order=asc
+```
+
+Descending
+
+```
+GET /users?sort=createdAt&order=desc
+```
+
+---
+
+# Filtering
+
+## Active Users
+
+```
+GET /users?status=true
+```
+
+## Inactive Users
+
+```
+GET /users?status=false
+```
+
+## Admin Users
+
+```
+GET /users?role=ADMIN
+```
+
+## Customer Users
+
+```
+GET /users?role=CUSTOMER
+```
+
+## Male Users
+
+```
+GET /users?gender=MALE
+```
+
+## Female Users
+
+```
+GET /users?gender=FEMALE
+```
+
+## Combined Filter
+
+```
+GET /users?status=true&role=CUSTOMER&search=john
+```
+
+---
+
+# Password Security
+
+Passwords are hashed using bcrypt before being stored.
+
+```typescript
+const hashedPassword = await bcrypt.hash(password, 10);
+```
+
+Passwords are never returned in API responses.
+
+---
+
+# Success Response
+
+```json
+{
+    "statusCode": 200,
+    "message": "Request successful",
+    "data": {}
+}
+```
+
+---
+
+# Error Response
+
+```json
+{
+    "statusCode": 400,
+    "message": "Email already registered.",
+    "data": null,
+    "timestamp": "2026-08-01T10:30:00.000Z",
+    "path": "/users/register"
+}
+```
+
+---
+
+# Validation
+
+The project uses **class-validator** for request validation.
+
+Validation includes:
+
+- Required Fields
+- Email Validation
+- Password Validation
+- Enum Validation
+- Duplicate Email Check
+- Duplicate Phone Number Check
+
+---
+
+# Future Enhancements
+
+- JWT Authentication
+- Login API
+- Refresh Token
+- Forgot Password
+- Reset Password
+- Change Password
+- Email Verification
+- OTP Verification
+- Role-Based Access Control (RBAC)
+- Permissions
+- Docker
+- Redis
+- Unit Testing
+- Integration Testing
+- Microservices
+- API Gateway
+
+---
+
+# Author
+
+**Biswanath Bose**
+
+Senior Backend Developer
+
+**Skills**
+
+- Node.js
+- NestJS
+- TypeScript
+- MongoDB
+- MySQL
+- Redis
+- RabbitMQ
+- Docker
+- Kubernetes
+- AWS
+- Microservices
+- REST APIs
+- JWT Authentication
+- Swagger
