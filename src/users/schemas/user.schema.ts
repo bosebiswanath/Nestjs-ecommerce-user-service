@@ -86,6 +86,22 @@ export class User {
     @Prop()
     lastLogin: Date;
 
+    @Prop({
+        select: false,
+        default: null,
+    })
+    refreshToken: string;
+
+
+    @Prop({
+        select: false,
+    })
+    passwordResetToken: string;
+
+    @Prop()
+    passwordResetExpires: Date;
+
+
     @Prop()
     createdAt: Date;
 

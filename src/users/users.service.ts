@@ -6,7 +6,8 @@ import * as bcrypt from 'bcrypt';
 import { User, UserDocument } from './schemas/user.schema';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-
+import { UpdatePasswordResetDto } from './dto/update-password-reset.dto';
+import { VerifyResetTokenDto } from './dto/verify-reset-token.dto';
 
 @Injectable()
 export class UsersService {
@@ -351,4 +352,263 @@ export class UsersService {
         }
 
     }
+
+    // Find By Email
+    async findByEmail(email: string) {
+        try {
+            const user = await this.userModel.findOne({
+                email,
+                status: true,
+            }).select('+password');
+
+            if (!user) {
+                throw new NotFoundException(
+                    'User not found.',
+                );
+            }
+
+            return user;
+        } catch (error) {
+            console.error(error);
+            if (
+                error instanceof BadRequestException ||
+                error instanceof NotFoundException
+            ) {
+                throw error;
+            }
+
+            throw new BadRequestException(
+                'Failed to update user.',
+            );
+
+        }
+    }
+
+
+
+    async updateRefreshToken( userId: string, refreshToken: string, ) {
+        try {
+            const user = await this.userModel.findByIdAndUpdate(
+                userId,
+                {
+                    refreshToken,
+                },
+                {
+                    new: true,
+                },
+            );
+
+            if (!user) {
+                throw new NotFoundException('User not found.');
+            }
+
+            return {
+                message: 'Refresh token updated successfully.',
+            };
+
+        } catch (error) {
+            console.error(error);
+            if (
+                error instanceof NotFoundException ||
+                error instanceof BadRequestException
+            ) {
+                throw error;
+            }
+
+            throw new BadRequestException(
+                'Failed to update refresh token.',
+            );
+
+        }
+    }
+
+
+
+    async getUserByIdForAuth(userId: string) {
+        const user = await this.userModel
+            .findById(userId)
+            .select('+password');
+
+        if (!user) {
+            throw new NotFoundException('User not found.');
+        }
+
+        return {
+            id: user._id.toString(),
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            password: user.password,
+            roles: user.roles,
+            status: user.status,
+        };
+
+    }
+
+
+    async updatePassword( userId: string, password: string, ) {
+        const user = await this.userModel.findByIdAndUpdate(
+            userId,
+            {
+                password,
+                refreshToken: null,
+            },
+            {
+                new: true,
+            },
+        );
+
+        if (!user) {
+            throw new NotFoundException(
+                'User not found.',
+            );
+        }
+        return {
+            message: 'Password updated successfully.',
+        };
+
+    }
+
+
+
+    async updatePasswordResetToken(userId: string, dto: UpdatePasswordResetDto,) {
+        const user = await this.userModel.findByIdAndUpdate(
+            userId,
+            {
+                passwordResetToken: dto.passwordResetToken,
+                passwordResetExpires: new Date(dto.passwordResetExpires),
+            },
+            {
+                new: true,
+            },
+        );
+
+        if (!user) {
+            throw new NotFoundException(
+                'User not found.',
+            );
+        }
+
+        return {
+            message: 'Password reset token saved successfully.',
+        };
+
+    }
+
+
+
+    async getUsersWithResetToken() {
+        try {
+            const users = await this.userModel
+                .find({
+                    passwordResetToken: { $exists: true },
+                })
+                .select('+passwordResetToken +password');
+
+            return users;
+        } catch (error) {
+            console.error(error);
+            throw new BadRequestException(
+                'Failed to fetch users.',
+            );
+
+        }
+    }
+
+
+    async verifyResetToken( dto: VerifyResetTokenDto, ) {
+        try {
+            const users = await this.userModel
+                .find({
+                    passwordResetToken: {
+                        $exists: true,
+                        $ne: null,
+                    },
+                })
+                .select('+password +passwordResetToken');
+
+            for (const user of users) {
+                const isMatch = await bcrypt.compare(
+                    dto.resetToken,
+                    user.passwordResetToken,
+                );
+                if (!isMatch) {
+                    continue;
+                }
+
+                if (
+                    !user.passwordResetExpires ||
+                    user.passwordResetExpires < new Date()
+                ) {
+                    throw new BadRequestException(
+                        'Reset token has expired.',
+                    );
+                }
+
+                return user;
+            }
+
+            throw new NotFoundException(
+                'Invalid reset token.',
+            );
+
+        } catch (error) {
+
+            console.error(error);
+            if (
+                error instanceof BadRequestException ||
+                error instanceof NotFoundException
+            ) {
+                throw error;
+            }
+
+            throw new BadRequestException(
+                'Failed to verify reset token.',
+            );
+
+        }
+    }
+
+
+    async clearPasswordResetData(userId: string) {
+        try {
+            const user = await this.userModel.findByIdAndUpdate(
+                userId,
+                {
+                    $unset: {
+                        passwordResetToken: "",
+                        passwordResetExpires: "",
+                        refreshToken: "",
+                    },
+                },
+                {
+                    new: true,
+                },
+            );
+
+            if (!user) {
+                throw new NotFoundException(
+                    'User not found.',
+                );
+            }
+
+            return {
+                message: 'Password reset data cleared successfully.',
+            };
+
+        } catch (error) {
+
+            console.error(error);
+
+            if (error instanceof NotFoundException) {
+                throw error;
+            }
+
+            throw new BadRequestException(
+                'Failed to clear password reset data.',
+            );
+
+        }
+    }
+
 }
