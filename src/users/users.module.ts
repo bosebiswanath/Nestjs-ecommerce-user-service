@@ -5,6 +5,8 @@ import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
 import { User, UserSchema } from './schemas/user.schema';
+import { UsersGrpcController } from './users.grpc.controller';
+
 
 @Module({
   imports: [
@@ -15,7 +17,7 @@ import { User, UserSchema } from './schemas/user.schema';
       },
     ]),
   ],
-  controllers: [UsersController],
+  controllers: [UsersController, UsersGrpcController,],
   providers: [UsersService]
 })
 export class UsersModule {}

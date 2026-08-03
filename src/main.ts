@@ -6,6 +6,10 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor'
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
+
+import { Transport, MicroserviceOptions } from '@nestjs/microservices';
+import { join } from 'path';
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(
@@ -34,6 +38,23 @@ async function bootstrap() {
     app,
     document,
   );
+
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.GRPC,
+
+    options: {
+      package: 'user',
+
+      protoPath: join(
+        process.cwd(),
+        '../proto/user.proto',
+      ),
+
+      url:  `${process.env.GRPC_HOST}:${process.env.GRPC_PORT}`,
+    },
+  });
+
+  await app.startAllMicroservices();
 
   await app.listen(process.env.PORT ?? 3001);
 }
